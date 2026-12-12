@@ -4,83 +4,76 @@ using namespace std;
 //! TC is O(V)
 //! SC is O(V)
 
-vector<int> findMinHeight(int V, vector<vector<int>> &edges)
+vector<int> findMinHeight(vector<vector<int>> &adj)
 {
-    // base case: less then two nodes
+    int V = adj.size();
+
+    // base case -> less than 2 nodes -> return them as the centroids(roots)
     if (V < 2)
     {
-        vector<int> res;
+        vector<int> centroids;
+
         for (int i = 0; i < V; i++)
-            res.push_back(i);
+            centroids.push_back(i);
 
-        return res;
+        return centroids;
     }
 
-    // build the adjacency matrix for the undirected graph
-    vector<vector<int>> adj(V);
-    for (auto e : edges)
-    {
-        adj[e[0]].push_back(e[1]);
-        adj[e[1]].push_back(e[0]);
-    }
-
-    // store the degree of every node
-    vector<int> deg(V);
+    // find the degree of every vertex
+    vector<int> deg(V, 0);
     for (int i = 0; i < V; i++)
         deg[i] = adj[i].size();
 
-    // intialise the queue with the initially leaf nodes
+    // intialise the first layer of leaves
     queue<int> leaves;
     for (int i = 0; i < V; i++)
+    {
         if (deg[i] == 1)
             leaves.push(i);
+    }
 
     int remNodes = V;
 
-    // keep trimming the leaves level by level until we reach the centroids
+    // keep processing until 2 nodes are left
     while (remNodes > 2)
     {
         int leafNodes = leaves.size();
         remNodes -= leafNodes;
 
-        // remove leaf nodes from the curr level
+        // remove the leaf nodes and decrement the degree of the connected
+        // neighbors
         for (int i = 0; i < leafNodes; i++)
         {
-            int leaf = leaves.front();
+            int u = leaves.front();
             leaves.pop();
 
-            for (int neighbor : adj[leaf])
+            for (int neighbor : adj[u])
             {
-                // decrement the degree of the neighbor
                 deg[neighbor]--;
 
-                // keep adding more leaf nodes
                 if (deg[neighbor] == 1)
                     leaves.push(neighbor);
             }
-
-            // remove the leaf node
-            deg[leaf] = 0;
         }
     }
 
-    // build the res[] with the remaining nodes(centroids)
-    vector<int> res;
+    // resultant centroids(roots)
+    vector<int> centroids;
     while (!leaves.empty())
     {
-        res.push_back(leaves.front());
+        centroids.push_back(leaves.front());
         leaves.pop();
     }
 
-    return res;
+    return centroids;
 }
 
 int main()
 {
     int V = 5;
-    vector<vector<int>> edges = {{0, 2}, {1, 2}, {2, 3}, {3, 4}};
+    vector<vector<int>> adj = {{2}, {2}, {0, 1, 3}, {2, 4}, {3}};
 
-    vector<int> result = findMinHeight(V, edges);
+    vector<int> result = findMinHeight(adj);
 
     for (int r : result)
         cout << r << " ";
