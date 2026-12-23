@@ -6,7 +6,7 @@ using namespace std;
 
 vector<int> largestPermutation(vector<int> &arr)
 {
-    // deque for both side insertions
+    // using deque for both side insertions
     deque<int> dq;
 
     dq.push_back(arr[0]);
